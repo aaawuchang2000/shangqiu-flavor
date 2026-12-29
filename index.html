@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>舌尖上的商丘 · 家乡美食推荐</title>
+<style>
+  :root{
+    --ink:#2b211c;
+    --ink-soft:#6b5a50;
+    --brand:#b23a1d;
+    --brand-soft:#f4e2d6;
+    --paper:#fbf7f2;
+    --line:#e8dcce;
+    --gold:#c98a2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{display:block;max-width:100%}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+
+  /* 顶部 */
+  header{
+    position:sticky;top:0;z-index:30;
+    background:rgba(251,247,242,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+  .logo{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:20px;letter-spacing:1px;color:var(--brand);white-space:nowrap}
+  .logo small{font-size:11px;color:var(--ink-soft);font-weight:400;letter-spacing:2px}
+  .search{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;flex:0 1 320px;
+  }
+  .search input{border:none;outline:none;background:none;flex:1;font-size:14px}
+  .search span{color:#b9a899;font-size:14px}
+  .btn-rec{
+    background:var(--brand);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;
+    box-shadow:0 6px 16px rgba(178,58,29,.25);white-space:nowrap;
+  }
+  .btn-rec:hover{background:#9a3117}
+
+  /* 标题区 */
+  .hero{max-width:1080px;margin:0 auto;padding:44px 20px 8px}
+  .hero h1{font-size:34px;letter-spacing:2px;font-weight:800}
+  .hero h1 em{color:var(--brand);font-style:normal}
+  .hero p{margin-top:10px;color:var(--ink-soft);font-size:15px;max-width:640px}
+
+  /* 分类 */
+  .tabs{max-width:1080px;margin:0 auto;padding:22px 20px 6px;display:flex;flex-wrap:wrap;gap:10px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 18px;font-size:14px;color:var(--ink-soft)}
+  .tab.active{background:var(--brand-soft);border-color:#e0b9a4;color:var(--brand);font-weight:600}
+
+  /* 卡片网格 */
+  main{max-width:1080px;margin:0 auto;padding:8px 20px 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    transition:.25s;display:flex;flex-direction:column;cursor:pointer;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(43,33,28,.09)}
+  .thumb{position:relative;aspect-ratio:4/3;overflow:hidden;background:#eee}
+  .thumb img{width:100%;height:100%;object-fit:cover;transition:.4s}
+  .ph{width:100%;height:100%;display:grid;place-items:center;font-size:52px;font-weight:800;color:#b23a1d;background:linear-gradient(135deg,#f7e6d8,#efd3bd)}
+  .card:hover .thumb img{transform:scale(1.05)}
+  .cat{
+    position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);
+    color:var(--brand);font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600;
+  }
+  .favbtn{
+    position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;
+    background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:15px;color:#b9a899;
+  }
+  .favbtn.on{color:var(--brand)}
+  .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .name{font-size:17px;font-weight:700}
+  .desc{font-size:13px;color:var(--ink-soft);line-height:1.6;flex:1}
+  .meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-top:4px}
+  .stars{color:var(--gold);letter-spacing:1px;font-size:13px}
+  .score{color:var(--brand);font-weight:700}
+
+  .empty{border:1px dashed var(--line);border-radius:14px;padding:60px 20px;text-align:center;color:var(--ink-soft);background:#fff}
+  .empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+
+  /* 弹层 */
+  .mask{
+    position:fixed;inset:0;background:rgba(30,22,18,.55);display:none;
+    align-items:center;justify-content:center;padding:24px;z-index:60;overflow:auto;
+  }
+  .mask.show{display:flex}
+  .dialog{
+    background:#fff;border-radius:16px;max-width:640px;width:100%;overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.3);animation:up .25s ease;
+  }
+  @keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+  .dialog .pic{aspect-ratio:16/9;overflow:hidden}
+  .dialog .pic img{width:100%;height:100%;object-fit:cover}
+  .dialog .pad{padding:22px 24px 26px}
+  .dialog h2{font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+  .tag{background:var(--brand-soft);color:var(--brand);font-size:12px;padding:3px 10px;border-radius:999px}
+  .dialog p{font-size:14px;color:var(--ink-soft);margin-bottom:10px}
+  .row{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:14px}
+  .close{position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);font-size:18px}
+  .dialog-wrap{position:relative;max-width:640px;width:100%}
+
+  /* 表单 */
+  .field{margin-top:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .field input[type=text],.field select,.field textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;background:#fffdfa;
+  }
+  .field input[type=text]:focus,.field select:focus,.field textarea:focus{border-color:#d99b7c;box-shadow:0 0 0 3px rgba(178,58,29,.08)}
+  .field textarea{min-height:84px;resize:vertical}
+  .range-row{display:flex;align-items:center;gap:12px}
+  .range-row input[type=range]{flex:1;accent-color:var(--brand)}
+  .range-val{min-width:64px;text-align:center;background:var(--brand-soft);color:var(--brand);font-weight:700;border-radius:8px;padding:4px 0;font-size:14px}
+  .err{color:#c62828;font-size:12px;margin-top:6px;display:none}
+  .err.show{display:block}
+  .btn-primary{width:100%;margin-top:20px;background:var(--brand);color:#fff;border-radius:10px;padding:12px;font-size:15px;font-weight:600}
+  .btn-primary:hover{background:#9a3117}
+  .hint-toast{
+    position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);opacity:0;
+    background:#2b211c;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:90;transition:.3s;pointer-events:none;
+  }
+  .hint-toast.show{opacity:1;transform:translate(-50%,0)}
+
+  footer{border-top:1px solid var(--line);padding:26px 20px 40px;text-align:center;color:#a99887;font-size:12.5px;line-height:1.9}
+  @media (max-width:640px){
+    .bar{flex-wrap:wrap;gap:10px;padding:12px 16px}
+    .search{flex:1 1 100%;margin-left:0;order:3}
+    .btn-rec{order:2;margin-left:auto}
+    .hero{padding-top:28px}
+    .hero h1{font-size:26px}
+  }
+</style>
+<script>window.IMGS={
+  "shuijimo": "https://aka.doubaocdn.com/s/y9iq6Bx6c9",
+  "duozi": "https://aka.doubaocdn.com/s/rGm4YFnywH",
+  "mahua": "https://aka.doubaocdn.com/s/Qm8auLVobS",
+  "shaobing": "https://aka.doubaocdn.com/s/SKpFlFIVae",
+  "hulatang": "https://aka.doubaocdn.com/s/9y5gQL8EcR",
+  "suli": "https://aka.doubaocdn.com/s/ZPS52raKtj"
+};</script>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo">舌尖上的商丘 <small>SHANGQIU FLAVOR</small></div>
+    <div class="search">
+      <span>🔍</span>
+      <input id="kw" type="text" placeholder="搜索美食名称或口味，如：羊肉">
+    </div>
+    <button class="btn-rec" id="openForm">＋ 推荐一道菜</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>把家乡的<em>味道</em>，一页一页记下来</h1>
+  <p>这是一个由 AI 辅助生成、我反复修改而成的家乡美食推荐页面。点开任意一道菜，可以看到它的故事、口味和我的推荐指数。</p>
+</section>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <b>没有找到相关美食</b>
+    换个关键词试试，或者点右上角「推荐一道菜」把你知道的商丘味道加进来。
+  </div>
+</main>
+
+<footer>
+  舌尖上的商丘 · 低代码开发实践课程作品<br>
+  页面内容仅用于课程演示，图片为 AI 生成的示意图，不代表实际菜品外观。
+</footer>
+
+<!-- 详情弹层 -->
+<div class="mask" id="maskDetail">
+  <div class="dialog-wrap">
+    <button class="close" id="closeDetail">✕</button>
+    <div class="dialog">
+      <div class="pic"><img id="dImg" src="" alt="" onerror="this.style.display='none'"></div>
+      <div class="pad">
+        <h2><span id="dName"></span><span class="score" id="dScore"></span></h2>
+        <div class="tags" id="dTags"></div>
+        <p id="dText"></p>
+        <p id="dWhere"></p>
+        <div class="row">
+          <button class="tab" id="dFav">♡ 收藏</button>
+          <span style="color:#a99887;font-size:12.5px" id="dTip"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 推荐表单 -->
+<div class="mask" id="maskForm">
+  <div class="dialog-wrap">
+    <button class="close" id="closeForm">✕</button>
+    <div class="dialog">
+      <div class="pad">
+        <h2>推荐一道家乡菜</h2>
+        <p style="margin-top:6px">填好下面的内容，点提交就会出现在列表里，刷新页面也不会丢。</p>
+        <div class="field">
+          <label>菜名 <span style="color:#c62828">*</span></label>
+          <input type="text" id="fName" placeholder="例如：商丘糟鱼" maxlength="20">
+          <div class="err" id="nameErr">菜名不能为空，最多 20 个字</div>
+        </div>
+        <div class="field">
+          <label>分类</label>
+          <select id="fCat">
+            <option>面点</option><option>肉食</option><option>小吃</option><option>特产</option><option>汤羹</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>我的推荐指数</label>
+          <div class="range-row">
+            <input type="range" id="fRange" min="1" max="10" value="8">
+            <div class="range-val" id="fRangeVal">8 分</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>推荐理由</label>
+          <textarea id="fText" placeholder="例如：小时候赶集必买，外皮焦香，配蒜泥最好吃。" maxlength="80"></textarea>
+        </div>
+        <button class="btn-primary" id="submitForm">提交推荐</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hint-toast" id="toast"></div>
+
+<script>
+/* ---------- 基础数据 ---------- */
+const BASE = [
+  {id:"shuijimo", name:"水激馍", cat:"面点", score:9.5,
+   tags:["外脆内软","糖壳微甜","传统名点"],
+   desc:"馍块炸透后滚上糖浆，表皮凝固成一层薄糖壳，咬开是软芯。",
+   text:"水激馍是商丘一带的老式甜点，名字里的“激”说的是糖浆遇冷瞬间凝在馍块上的那一下。讲究现炸现滚糖，凉了糖壳发粘就不好吃了。",
+   where:"老字号早点铺、庙会摊位常见，秋冬最常见。"},
+  {id:"duozi", name:"垛子羊肉", cat:"肉食", score:9.0,
+   tags:["压制成垛","切片即食","配蒜泥"],
+   desc:"整羊压制成垛，切片后肉筋相间，讲究薄、透、不散。",
+   text:"垛子羊肉的做法是把煮好的羊肉趁热压紧成垛，冷透之后再切。切得越薄越见功夫，配蒜泥、香醋和烧饼是本地最常见的吃法。",
+   where:"县城集市、老羊肉馆，多按斤称。"},
+  {id:"mahua", name:"民权贡麻花", cat:"小吃", score:8.5,
+   tags:["酥脆","芝麻香","可存放"],
+   desc:"细条盘绕的麻花，炸得金黄，咬下去满口酥响。",
+   text:"民权贡麻花条细、股多，炸制火候要求高，火大了发苦，火小了不脆。因为耐存放，过去常被当作走亲戚的伴手礼。",
+   where:"民权县各麻花作坊，超市也有袋装。"},
+  {id:"shaobing", name:"吊炉烧饼", cat:"面点", score:9.0,
+   tags:["炭火吊烤","层次分明","夹肉更香"],
+   desc:"吊在炉膛里烤出来的烧饼，外壳焦脆，里面一层层能撕开。",
+   text:"吊炉烧饼不用平底锅，而是把饼贴在倒扣的炉膛壁上，靠上下的炭火同时烤。出炉时芝麻香混着炭火味，夹垛子羊肉是本地经典吃法。",
+   where:"街边早点摊、夜市，早上六七点最热闹。"},
+  {id:"hulatang", name:"胡辣汤", cat:"汤羹", score:8.5,
+   tags:["浓稠","微辣","早餐首选"],
+   desc:"牛肉、面筋、木耳熬成一锅浓汤，胡椒的辣从喉咙暖到胃。",
+   text:"商丘的胡辣汤偏浓稠，胡椒下得足。喝的时候常配油条、烧饼或者水煎包，一碗下去整个上午都不觉得冷。",
+   where:"早餐店、早点摊，一般只卖到上午十点。"},
+  {id:"suli", name:"宁陵金顶谢花酥梨", cat:"特产", score:9.0,
+   tags:["汁多","酥脆","地理标志"],
+   desc:"果皮金黄带斑点，咬开汁水四溢，果肉细而酥。",
+   text:"宁陵的酥梨以“酥”出名，果肉几乎不用费力嚼。当地人挑梨看果顶的金黄面积和果点，秋天是最好吃的时候。",
+   where:"宁陵县梨园、秋季的水果摊。"}
+];
+
+/* ---------- 状态与存储 ---------- */
+const KEY_FAV = "sq_fav_v1", KEY_MINE = "sq_mine_v1";
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch(e){ return d } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+let favs = new Set(load(KEY_FAV, []));
+let mine = load(KEY_MINE, []);
+let kw = "", cat = "全部";
+
+const all = () => mine.concat(BASE);
+const IMGS = window.IMGS || {};
+const PIC = new Set(["shuijimo","duozi","mahua","shaobing","hulatang","suli"]);
+const picOf = d => IMGS[d.id] ? IMGS[d.id] : (PIC.has(d.id) ? `img/${d.id}.jpg` : "");
+const findDish = id => all().find(d => d.id === id);
+function imgFallback(el, ch){
+  const box = document.createElement("div");
+  box.className = "ph"; box.textContent = ch;
+  el.replaceWith(box);
+}
+
+/* ---------- 渲染 ---------- */
+const grid = document.getElementById("grid");
+const emptyBox = document.getElementById("empty");
+const tabsBox = document.getElementById("tabs");
+
+function renderTabs(){
+  const cats = ["全部", ...new Set(all().map(d => d.cat))];
+  tabsBox.innerHTML = cats.map(c =>
+    `<button class="tab ${c===cat?'active':''}" data-cat="${c}">${c}</button>`).join("");
+  tabsBox.querySelectorAll(".tab").forEach(b =>
+    b.onclick = () => { cat = b.dataset.cat; renderTabs(); renderGrid(); });
+}
+
+function stars(score){
+  const n = Math.round(score/2);
+  return "★".repeat(n) + "☆".repeat(5-n);
+}
+
+function renderGrid(){
+  const list = all().filter(d => {
+    const hitCat = cat === "全部" || d.cat === cat;
+    const t = (d.name + d.cat + (d.tags||[]).join("") + d.desc).toLowerCase();
+    const hitKw = !kw || t.includes(kw.toLowerCase());
+    return hitCat && hitKw;
+  });
+  grid.innerHTML = list.map(d => `
+    <article class="card" data-id="${d.id}">
+      <div class="thumb">
+        ${picOf(d) ? `<img src="${picOf(d)}" alt="${d.name}" onerror="imgFallback(this,'${d.name.slice(0,1)}')">` : `<div class="ph">${d.name.slice(0,1)}</div>`}
+        <span class="cat">${d.cat}</span>
+        <button class="favbtn ${favs.has(d.id)?'on':''}" data-fav="${d.id}" title="收藏">${favs.has(d.id)?'♥':'♡'}</button>
+      </div>
+      <div class="card-body">
+        <div class="name">${d.name}</div>
+        <div class="desc">${d.desc}</div>
+        <div class="meta"><span class="stars">${stars(d.score)}</span><span class="score">推荐 ${d.score}</span></div>
+      </div>
+    </article>`).join("");
+  emptyBox.style.display = list.length ? "none" : "block";
+
+  grid.querySelectorAll(".card").forEach(c => {
+    c.onclick = e => {
+      if (e.target.dataset.fav) return;
+      openDetail(c.dataset.id);
+    };
+  });
+  grid.querySelectorAll("[data-fav]").forEach(b => {
+    b.onclick = e => { e.stopPropagation(); toggleFav(b.dataset.fav); };
+  });
+}
+
+function toggleFav(id){
+  if (favs.has(id)) { favs.delete(id); toast("已取消收藏"); }
+  else { favs.add(id); toast("已加入收藏"); }
+  save(KEY_FAV, [...favs]);
+  renderGrid();
+  if (document.getElementById("maskDetail").classList.contains("show")) syncDetailFav(id);
+}
+
+/* ---------- 详情 ---------- */
+let curId = null;
+function openDetail(id){
+  const d = findDish(id); if (!d) return;
+  curId = id;
+  const pic = picOf(d);
+  document.getElementById("dImg").src = pic;
+  document.getElementById("dImg").style.display = pic ? "block" : "none";
+  document.querySelector("#maskDetail .pic").style.background = pic ? "none" : "linear-gradient(135deg,#f7e6d8,#efd3bd)";
+  document.getElementById("dName").textContent = d.name;
+  document.getElementById("dScore").textContent = "推荐 " + d.score;
+  document.getElementById("dTags").innerHTML = (d.tags||[]).map(t => `<span class="tag">${t}</span>`).join("");
+  document.getElementById("dText").textContent = d.text || d.desc;
+  document.getElementById("dWhere").textContent = "去哪儿吃：" + (d.where || "本地集市与老街小馆");
+  syncDetailFav(id);
+  document.getElementById("maskDetail").classList.add("show");
+}
+function syncDetailFav(id){
+  const on = favs.has(id);
+  const btn = document.getElementById("dFav");
+  btn.textContent = on ? "♥ 已收藏" : "♡ 收藏";
+  btn.classList.toggle("active", on);
+  document.getElementById("dTip").textContent = on ? "刷新页面后收藏还会在" : "";
+}
+document.getElementById("dFav").onclick = () => curId && toggleFav(curId);
+document.getElementById("closeDetail").onclick = () => document.getElementById("maskDetail").classList.remove("show");
+
+/* ---------- 表单 ---------- */
+const maskForm = document.getElementById("maskForm");
+const fName = document.getElementById("fName");
+const fRange = document.getElementById("fRange");
+const fRangeVal = document.getElementById("fRangeVal");
+const nameErr = document.getElementById("nameErr");
+
+document.getElementById("openForm").onclick = () => { maskForm.classList.add("show"); fName.focus(); };
+document.getElementById("closeForm").onclick = () => maskForm.classList.remove("show");
+fRange.oninput = () => fRangeVal.textContent = fRange.value + " 分";
+
+document.getElementById("submitForm").onclick = () => {
+  const name = fName.value.trim();
+  if (!name) { nameErr.classList.add("show"); fName.focus(); return; }
+  nameErr.classList.remove("show");
+  const item = {
+    id: "m" + Date.now(), name, cat: document.getElementById("fCat").value,
+    score: Number(fRange.value), img: "shuijimo",
+    tags: ["我的推荐"], desc: document.getElementById("fText").value.trim() || "我推荐的一道家乡菜。",
+    text: document.getElementById("fText").value.trim() || "这道菜是我自己加进来的，还没有写完介绍。",
+    where: "待补充"
+  };
+  mine.unshift(item); save(KEY_MINE, mine);
+  maskForm.classList.remove("show");
+  fName.value = ""; document.getElementById("fText").value = ""; fRange.value = 8; fRangeVal.textContent = "8 分";
+  cat = "全部"; kw = ""; document.getElementById("kw").value = "";
+  renderTabs(); renderGrid();
+  toast("推荐成功，已加入列表");
+};
+
+/* ---------- 搜索 ---------- */
+document.getElementById("kw").oninput = e => { kw = e.target.value.trim(); renderGrid(); };
+
+/* ---------- 提示 ---------- */
+let tTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ---------- 演示参数（用于截图/分享指定状态） ---------- */
+const p = new URLSearchParams(location.search);
+if (p.get("q")) { kw = p.get("q"); document.getElementById("kw").value = kw; }
+if (p.get("cat")) cat = p.get("cat");
+if (p.get("fav")) { favs.add(p.get("fav")); save(KEY_FAV, [...favs]); }
+
+renderTabs(); renderGrid();
+
+if (p.get("demo") === "detail") openDetail(p.get("id") || "duozi");
+if (p.get("demo") === "form") maskForm.classList.add("show");
+if (p.get("demo") === "emptystate") { kw = "不存在的菜"; document.getElementById("kw").value = kw; renderGrid(); }
+
+/* 关闭弹层：点遮罩空白处 */
+document.querySelectorAll(".mask").forEach(m => {
+  m.addEventListener("click", e => { if (e.target === m) m.classList.remove("show"); });
+});
+</script>
+</body>
+</html>
