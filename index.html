@@ -68,8 +68,7 @@
   .thumb img{width:100%;height:100%;object-fit:cover;transition:.4s}
   .ph{width:100%;height:100%;display:grid;place-items:center;font-size:52px;font-weight:800;color:#b23a1d;background:linear-gradient(135deg,#f7e6d8,#efd3bd)}
   .card:hover .thumb img{transform:scale(1.05)}
-  .cat{
-    position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);
+  .cat{    position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);
     color:var(--brand);font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600;
   }
   .favbtn{
@@ -140,12 +139,12 @@
   }
 </style>
 <script>window.IMGS={
-  "shuijimo": "https://aka.doubaocdn.com/s/y9iq6Bx6c9",
-  "duozi": "https://aka.doubaocdn.com/s/rGm4YFnywH",
-  "mahua": "https://aka.doubaocdn.com/s/Qm8auLVobS",
-  "shaobing": "https://aka.doubaocdn.com/s/SKpFlFIVae",
-  "hulatang": "https://aka.doubaocdn.com/s/9y5gQL8EcR",
-  "suli": "https://aka.doubaocdn.com/s/ZPS52raKtj"
+  "shuijimo": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ny1UbPhAkorISAxgNPoc44CLnzf",
+  "duozi": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TDTCbCZWBoS68WxWUOycg0ccnWb",
+  "mahua": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MfoLbXfYuoiYysxKWb1cW8Osn4g",
+  "shaobing": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YKHHbCglIog9aDxGDt3cbaUWnYg",
+  "hulatang": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DK3GbgNWtoAtzDxzX8VcByRdnae",
+  "suli": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CWyMbMbedoFaKsxZxyBcPq52nub"
 };</script>
 </head>
 <body>
@@ -431,6 +430,10 @@ renderTabs(); renderGrid();
 
 if (p.get("demo") === "detail") openDetail(p.get("id") || "duozi");
 if (p.get("demo") === "form") maskForm.classList.add("show");
+if (p.get("demo") === "validate") {
+  maskForm.classList.add("show");
+  document.getElementById("submitForm").click();
+}
 if (p.get("demo") === "emptystate") { kw = "不存在的菜"; document.getElementById("kw").value = kw; renderGrid(); }
 
 /* 关闭弹层：点遮罩空白处 */
